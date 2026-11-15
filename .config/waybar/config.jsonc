@@ -64,13 +64,13 @@
     },
 
     "memory": {
-        "format": "󰍛 {}%",
+        "format": "RAM {}%",
         "interval": 2,
         "on-click": "kitty --title btop -e btop"
     },
 
     "cpu": {
-        "format": "󰘚 {usage}%",
+        "format": "CPU {usage}%",
         "interval": 2,
         "on-click": "kitty --title btop -e btop"
     },
