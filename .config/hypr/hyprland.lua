@@ -239,7 +239,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(volumeMenu))
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(volumeMenu))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(terminal .. " --class clipse -e clipse"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(wifiMenu))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(bluetoothMenu))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(powerMenu))
@@ -314,6 +315,25 @@ hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag())
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())
 
+local presenting_bound = false
+
+local function set_presentation_binds(enable)
+    if enable and not presenting_bound then
+        hl.bind("mouse:275", hl.dsp.send_shortcut({ mods = "", key = "Left", window = [[title:^(Presenting:.*)$]] }))
+        hl.bind("mouse:276", hl.dsp.send_shortcut({ mods = "", key = "Right", window = [[title:^(Presenting:.*)$]] }))
+        presenting_bound = true
+    elseif not enable and presenting_bound then
+        hl.unbind("mouse:275")
+        hl.unbind("mouse:276")
+        presenting_bound = false
+    end
+end
+
+hl.on("window.active", function(w)
+    local is_presenting = w and w.class == "libreoffice-impress" and w.title and w.title:match("^Presenting:")
+    set_presentation_binds(is_presenting)
+end)
+
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
@@ -380,6 +400,17 @@ hl.window_rule({
     float = true,
     center = true,
     size = "monitor_w*0.8 monitor_h*0.8",
+})
+
+
+hl.window_rule({
+    name = "clipse-popup",
+    match = {
+        class = "^clipse$",
+    },
+    float = true,
+    center = true,
+    size = { 1000, 900 },
 })
 
 hl.config({
@@ -468,6 +499,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swaync")
     hl.exec_cmd("waybar")
     hl.exec_cmd("wl-clip-persist --clipboard regular")
+    hl.exec_cmd("clipse -listen")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("~/dotfiles/.config/hypr/scripts/battery-notif.sh")
