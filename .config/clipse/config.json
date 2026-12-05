@@ -1,0 +1,14 @@
+{
+  "maxHistory": 100,
+  "deleteAfter": 0,
+  "enableMouse": false,
+  "keyBindings": {
+  	"filter": "f"
+  },
+  "imageDisplay": {
+    "type": "kitty",
+    "scaleX": 25,
+    "scaleY": 25,
+    "heightCut": 2
+  }
+}
